@@ -1,0 +1,67 @@
+name: Attest existing release 0.6.1
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  reproduce:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    env:
+      RELEASE_TAG: '0.6.1'
+      RELEASE_COMMIT: '493bde8b6d310b47275a8ba154772d6490e7f32c'
+    steps:
+      - name: Check out the published source tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/0.6.1
+          persist-credentials: false
+
+      - name: Rebuild from the original source
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          node -e "if (require('./manifest.json').version !== process.env.RELEASE_TAG) process.exit(1)"
+          mv main.js "$RUNNER_TEMP/original-main.js"
+          npm ci --offline --no-audit --no-fund
+          npm run build
+          node --check main.js
+          npm test --if-present
+
+      - name: Compare each rebuilt file against the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --dir "$RUNNER_TEMP/published" -p main.js -p manifest.json -p styles.css
+          for file in main.js manifest.json styles.css; do
+            cmp "$file" "$RUNNER_TEMP/published/$file"
+          done
+
+      - name: Record the historical source and the workflow that reproduced it
+        run: |
+          jq -n --arg repo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --arg tag "$RELEASE_TAG" --arg sha "$RELEASE_COMMIT" --arg wf "$GITHUB_WORKFLOW_SHA" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
+            '{
+              buildDefinition: {
+                buildType: ($repo + "/blob/" + $wf + "/.github/workflows/attest-existing-release.yml"),
+                externalParameters: {repository: $repo, ref: ("refs/tags/" + $tag)},
+                internalParameters: {},
+                resolvedDependencies: [{uri: ("git+" + $repo + "@refs/tags/" + $tag), digest: {gitCommit: $sha}}]
+              },
+              runDetails: {builder: {id: "https://github.com/actions/runner/github-hosted"},
+                metadata: {invocationId: $run}}
+            }' > "$RUNNER_TEMP/provenance.json"
+
+      - name: Attest the verified release assets
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+          predicate-type: https://slsa.dev/provenance/v1
+          predicate-path: ${{ runner.temp }}/provenance.json
