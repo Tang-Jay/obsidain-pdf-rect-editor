@@ -120,6 +120,7 @@ PDF 阅读器集成使用了 Obsidian 内部接口、PDF++ 设置和右键菜单
 使用带内置测试运行器的较新 Node.js 版本，例如 Node.js 22 或更新版本。当前构建和测试不需要安装 npm 依赖；`obsidian` 由宿主应用在运行时提供。
 
 ```sh
+npm ci --offline
 npm test
 npm run build
 node --check main.js

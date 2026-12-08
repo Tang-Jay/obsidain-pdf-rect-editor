@@ -1,3 +1,9 @@
+# PDF++ Region Editor 0.6.1
+
+Edit a region from its Markdown source to update the source link, matching Canvas cards and native Excalidraw PDF crops in one save. The copies match by PDF, page and the original rectangle. Undoing the adjustment restores all three.
+
+This patch adds an npm lockfile for reproducible builds. The source entry is now `src/plugin.js`, so the directory can remove generated `main.js` files and rebuild the installable plugin from the tagged source.
+
 # PDF++ Region Editor 0.6.0
 
 Drag a PDF region from a Markdown source and save once to update the note, matching Obsidian Canvas cards and native Excalidraw PDF crops. The plugin matches the PDF file, page and original selection, including in closed canvases and drawings.

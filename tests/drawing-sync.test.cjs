@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const {parseLink}=require('../src/core');
 const {drawingChanges,applyDrawing}=require('../src/drawing-sync');
 const {installLinkHook,cropMatchesRect}=require('../src/drawing-links');
+const {CanvasSync}=require('../src/canvas-sync');
 
 const pdf={path:'papers/chapter.pdf',name:'chapter.pdf'};
 const old=parseLink('[[chapter.pdf#page=3&rect=11.24,21.13,31.22,41.18&color=blue]]');
@@ -14,6 +15,50 @@ const image={id:'i',type:'image',x:7,y:9,width:40,height:60,frameId:'f',fileId:'
 const frame={id:'f',type:'frame',width:48,height:68,x:3,y:5,version:1};
 const page={rotate:0,getViewport:()=>({width:100,height:100,convertToViewportRectangle:r=>[r[0],100-r[1],r[2],100-r[3]]})};
 const plan=els=>drawingChanges(els,pdf,old,rect,page,p=>p===pdf.name?pdf:{path:p},id=>id==='page'?pdf.path:'other/file.pdf');
+
+test('saving one Markdown region updates its Canvas card and Excalidraw crop, and undo restores all three', async () => {
+  const note = {path: 'notes/source.md', extension: 'md'};
+  const canvas = {path: 'maps/regions.canvas', extension: 'canvas'};
+  const drawing = {path: 'maps/regions.excalidraw', extension: 'excalidraw'};
+  const files = new Map([
+    [note, old.raw],
+    [canvas, JSON.stringify({nodes: [{id: 'card', type: 'text', text: '!' + old.raw}], edges: []})],
+    [drawing, JSON.stringify({elements: [image, frame]})]
+  ]);
+  const vault = {
+    getFiles: () => [...files.keys()],
+    cachedRead: async file => files.get(file),
+    process: async (file, edit) => files.set(file, edit(files.get(file)))
+  };
+  const ea = {
+    isExcalidrawFile: file => file === drawing,
+    getSceneFromFile: async file => JSON.parse(files.get(file)),
+    getPathForImageFileId: () => pdf.path
+  };
+  const sync = new CanvasSync({
+    vault,
+    workspace: {getLeavesOfType: () => []},
+    metadataCache: {getFirstLinkpathDest: path => path === pdf.name ? pdf : null},
+    plugins: {plugins: {'obsidian-excalidraw-plugin': {ea}}}
+  });
+  const next = old.raw.replace(old.rect.join(','), rect.join(','));
+  const save = link => vault.process(note, () => link);
+  function checkReferences(link, expectedCrop) {
+    assert.equal(files.get(note), link);
+    assert.equal(JSON.parse(files.get(canvas)).nodes[0].text, '!' + link);
+    const cropImage = JSON.parse(files.get(drawing)).elements[0];
+    assert.equal(cropImage.link, link);
+    for (const [key, value] of Object.entries(expectedCrop)) {
+      assert.ok(Math.abs(cropImage.crop[key] - value) < 1e-8, key);
+    }
+  }
+
+  const record = await sync.save(note, old.raw, next, () => save(next), page);
+  checkReferences(next, {...image.crop, x: rect[0], y: image.crop.naturalHeight - rect[3],
+    width: rect[2] - rect[0], height: rect[3] - rect[1]});
+  await sync.undo(record, () => save(old.raw));
+  checkReferences(old.raw, image.crop);
+});
 
 test('identify exact copies and native rounded links with a corroborating crop, leaving shared frames intact',()=>{
   const copy={...image,id:'copy',link:old.raw.replace(old.rect.join(','),old.rect.map(Math.round).join(',')),angle:0.4,width:80};

@@ -120,6 +120,7 @@ This plugin's own code makes no network requests, collects no telemetry and acce
 Use a recent Node.js version with the built-in test runner, such as Node.js 22 or newer. No npm packages need to be installed for the current build or tests; `obsidian` is provided by the host application at runtime.
 
 ```sh
+npm ci --offline
 npm test
 npm run build
 node --check main.js
