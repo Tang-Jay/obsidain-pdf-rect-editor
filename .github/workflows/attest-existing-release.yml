@@ -43,16 +43,20 @@ jobs:
       - name: Record the historical source and the workflow that reproduced it
         run: |
           jq -n --arg repo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --arg tag "$RELEASE_TAG" --arg sha "$RELEASE_COMMIT" --arg wf "$GITHUB_WORKFLOW_SHA" \
+            --arg tag "$RELEASE_TAG" --arg sha "$RELEASE_COMMIT" --arg wf "$GITHUB_WORKFLOW_SHA" --arg ref "$GITHUB_REF" \
+            --arg builder "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF" \
             --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
             '{
               buildDefinition: {
-                buildType: ($repo + "/blob/" + $wf + "/.github/workflows/attest-existing-release.yml"),
-                externalParameters: {repository: $repo, ref: ("refs/tags/" + $tag)},
-                internalParameters: {},
-                resolvedDependencies: [{uri: ("git+" + $repo + "@refs/tags/" + $tag), digest: {gitCommit: $sha}}]
+                buildType: "https://actions.github.io/buildtypes/workflow/v1",
+                externalParameters: {workflow: {repository: $repo, ref: $ref, path: ".github/workflows/attest-existing-release.yml"}},
+                internalParameters: {github: {event_name: "workflow_dispatch", runner_environment: "github-hosted"}},
+                resolvedDependencies: [
+                  {uri: ("git+" + $repo + "@" + $ref), digest: {gitCommit: $wf}},
+                  {uri: ("git+" + $repo + "@refs/tags/" + $tag), digest: {gitCommit: $sha}}
+                ]
               },
-              runDetails: {builder: {id: "https://github.com/actions/runner/github-hosted"},
+              runDetails: {builder: {id: $builder},
                 metadata: {invocationId: $run}}
             }' > "$RUNNER_TEMP/provenance.json"
 
