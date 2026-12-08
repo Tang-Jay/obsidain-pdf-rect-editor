@@ -5,9 +5,9 @@ function signature(state){
  const keys=['id','type','x','y','width','height','angle','crop','link','fileId','frameId','scale','groupIds','isDeleted','customData'];
  return JSON.stringify([state.image,state.frame].map(e=>e?Object.fromEntries(keys.filter(k=>e[k]!==undefined).map(k=>[k,e[k]])):null));
 }
-function resizeSelection(image,frame,rect,viewport){
+function resizeSelection(image,frame,rect,viewport,allowRotatedImage=false){
   if(!image.crop)throw Error('此图片没有原生 PDF 裁切。');
-  if(image.angle||frame?.angle)throw Error('请先将图片及画框旋转角度恢复为 0 后调整选区。');
+  if((image.angle&&!allowRotatedImage)||frame?.angle)throw Error('请先将图片及画框旋转角度恢复为 0 后调整选区。');
   const c=image.crop,b=boxFromRect(viewport,rect),sx=c.naturalWidth/viewport.width,sy=c.naturalHeight/viewport.height;
   if(b.x<-.01||b.y<-.01||b.x+b.w>viewport.width+.01||b.y+b.h>viewport.height+.01)throw Error('选区超出 PDF 页面。');
   const next=clone(image);next.crop={...c,x:b.x*sx,y:b.y*sy,width:b.w*sx,height:b.h*sy};

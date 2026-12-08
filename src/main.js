@@ -1,5 +1,8 @@
 'use strict';
-const {Plugin,Modal,Notice,MarkdownView,Menu,PluginSettingTab,Setting,loadPdfJs}=require('obsidian');
+const {Plugin,Modal,Notice,MarkdownView,Menu,PluginSettingTab,Setting,loadPdfJs,editorInfoField}=require('obsidian');
+const {EditorView}=require('@codemirror/view');
+const {CanvasSync,changedLinks}=require('./canvas-sync');
+const {installLinkHook}=require('./drawing-links');
 const {NativeRectEditor}=require('./native');
 const {targetState,saveSelection}=require('./excalidraw');
 const {parseLink,findLink,updateRect,applySelectionStyle,boxFromRect,rectFromBox,dragBox}=require('./core');
@@ -94,10 +97,19 @@ class RectModal extends Modal {
       finally{this.saving=false;}return;
     }
     // A snapshot check deliberately rejects concurrent edits; never guess a moved occurrence.
-    if(this.editor.getValue()!==this.snapshot || this.editor.getRange(this.editor.offsetToPos(this.link.start),this.editor.offsetToPos(this.link.end))!==this.link.raw || this.sourceView.file!==this.file){new Notice('原笔记已变化，请取消后从原链接重新打开，避免修改错误位置。');return;}
     const next=updateRect(this.link.raw,rectFromBox(this.viewport,this.box));
-    this.editor.replaceRange(next,this.editor.offsetToPos(this.link.start),this.editor.offsetToPos(this.link.end));
-    new Notice('PDF 选区已更新，可在笔记中撤销。');this.close();
+    if(next===this.link.raw){this.close();return;}
+    this.saving=true;this.saveButton.disabled=true;this.topSaveButton.disabled=true;
+    try{
+      const record=await this.plugin.canvasSync.save(this.file,this.link.raw,next,()=>{
+        const from=this.editor.offsetToPos(this.link.start), to=this.editor.offsetToPos(this.link.end);
+        if(this.closed || this.sourceView.file!==this.file || this.editor.getValue()!==this.snapshot || this.editor.getRange(from,to)!==this.link.raw)
+          throw Error('原笔记或编辑窗口已变化，请从原链接重新打开。');
+        this.editor.replaceRange(next,from,to);
+      },this.page);
+      new Notice(record.plans.length?'PDF 选区及关联画布已更新。':'PDF 选区已更新。');this.close();
+    }catch(e){new Notice(e.message);this.saveButton.disabled=false;this.topSaveButton.disabled=false;}
+    finally{this.saving=false;}
   }
   onClose(){
     this.closed=true;this.drag=null;this.renderTask?.cancel();
@@ -109,6 +121,7 @@ class RectSettings extends PluginSettingTab {
   display(){
     const {containerEl}=this;containerEl.empty();
     containerEl.createEl('h2',{text:'PDF++ Region Editor'});
+    containerEl.createEl('p',{text:'从 Markdown 来源保存 PDF 选区时，自动更新本库引用同一 PDF、页码和原选区的 Canvas 卡片及 Excalidraw 原生 PDF 裁切图。'});
     new Setting(containerEl).setName('PDF 页面内直接编辑').setDesc('打开 PDF 默认展示；右键选区选择编辑后可拖动，松开鼠标自动保存并回到展示状态。').addToggle(t=>t.setValue(this.plugin.nativeEnabled).onChange(async value=>{this.plugin.nativeEnabled=value;await this.plugin.saveData({nativeEnabled:value});this.plugin.syncNative();}));
     containerEl.createEl('p',{text:'支持 Markdown 链接与已打开的 Excalidraw 画布。画布中选中一个 PDF 裁切图片（或独立画框），点击左侧选区图标或运行“编辑选中的 Excalidraw PDF 选区”。也可跳入 PDF 后右键编辑；多来源时通过“选区来源笔记”切换。画布保存会同步裁切、链接、尺寸及独立 Frame；不会改动其它引用。'});
     new Setting(containerEl).setName('打开选区编辑器').setDesc('先在笔记源码中把光标放进包含 rect= 的 PDF 链接，再点击左侧工具栏的选区图标，或使用命令面板。').addButton(button=>button.setButtonText('编辑当前链接').setCta().onClick(()=>{
@@ -126,6 +139,20 @@ class RectSettings extends PluginSettingTab {
 module.exports=class PdfRectEditor extends Plugin {
   async onload(){
     this.nativeEnabled=(await this.loadData())?.nativeEnabled!==false;
+    this.canvasSync=new CanvasSync(this.app,view=>this.prepareDrawing(view));
+    this.registerEditorExtension(EditorView.updateListener.of(update=>{
+      for(const tr of update.transactions){
+        const redo=tr.isUserEvent('redo');
+        if(!tr.docChanged || (!redo && !tr.isUserEvent('undo')))continue;
+        const file=tr.state.field(editorInfoField,false)?.file;
+        if(!file || !this.canvasSync.history.has(file))continue;
+        const changes=[];
+        tr.changes.iterChangedRanges((a,b,c,d)=>changes.push({
+          before:changedLinks(tr.startState.doc,a,b),after:changedLinks(tr.state.doc,c,d)
+        }));
+        this.canvasSync.editorHistory(file,changes,redo).catch(e=>new Notice('关联画布同步失败：'+e.message));
+      }
+    }));
     this.controllers=new Map();
     // PDF++ backlink color menus do not emit pdf-menu. Extend the existing
     // Menu at display time so its original color actions remain untouched.
@@ -195,7 +222,12 @@ module.exports=class PdfRectEditor extends Plugin {
       const modal=new RectModal(this,editor,view.file,link);modal.snapshot=snapshot;modal.sourceView=view;this.modals.add(modal);modal.open();
     }catch(err){new Notice(err.message);}
   }
+  prepareDrawing(view){
+    const dispose=installLinkHook(this.app,view.excalidrawData);
+    if(dispose)this.register(dispose);
+  }
   syncNative(){
+    for(const {view} of this.app.workspace.getLeavesOfType('excalidraw'))this.prepareDrawing(view);
     const leaves=this.nativeEnabled?this.app.workspace.getLeavesOfType('pdf'):[];
     for(const [leaf,c] of this.controllers)if(!leaves.includes(leaf)){c.dispose();this.controllers.delete(leaf);}
     for(const leaf of leaves){if(!this.controllers.has(leaf))this.controllers.set(leaf,new NativeRectEditor(this,leaf));this.controllers.get(leaf).tick();}

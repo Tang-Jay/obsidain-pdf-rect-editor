@@ -1,6 +1,6 @@
 # PDF++ Region Editor
 
-Resize and move PDF++ rectangular selections with the mouse, updating Markdown links and Excalidraw crops.
+Drag a PDF++ region to update its source note, matching Obsidian Canvas cards and native Excalidraw PDF crops.
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -35,7 +35,7 @@ Release the mouse to save the new region and return to viewing mode. The existin
 - Right-click a region in the PDF viewer to edit it in place; releasing the mouse saves the change.
 - Update the selected Markdown link while preserving its color, alias, embed marker and other parameters.
 - Update an Excalidraw PDF image's crop, link, dimensions and independent frame together.
-- Cancel an adjustment or undo the last supported edit.
+- From a Markdown source, sync cards and crops that reference the same PDF, page and original region, including in closed canvases and drawings. Undo or redo the note edit to update those copies again.
 - Refuse stale saves when the source note, image or frame has changed.
 
 The plugin changes links and drawing data. It does not modify the original PDF file.
@@ -48,7 +48,7 @@ The plugin changes links and drawing data. It does not modify the original PDF f
 - PDFs must resolve to actual PDF files inside the vault. Remote PDFs and PDF++ dummy PDFs are not supported by the dialog's binary-file loader.
 - The current interface is in Chinese.
 
-Version `0.4.3` was tested in macOS `15.7.9` with Obsidian `1.15.0`, PDF++ `0.40.31` and Excalidraw `2.29.1`. Its minimum Obsidian version is conservatively set to `1.15.0`, the version actually tested. Windows, Linux, mobile and older Obsidian versions have not been tested. Excalidraw has its own Obsidian version requirements.
+Version `0.6.0` was tested on macOS `15.7.9` with Obsidian `1.15.1`, PDF++ `0.40.31` and Excalidraw `2.29.3`. The declared minimum Obsidian version is `1.15.0`. Windows, Linux, mobile and older Obsidian versions have not been tested. Excalidraw has its own Obsidian version requirements.
 
 The PDF viewer integration uses internal Obsidian interfaces, PDF++ settings and a context-menu hook. The drawing integration uses Excalidraw interfaces. Changes in these applications may require a plugin update.
 
@@ -107,9 +107,9 @@ The image must have native PDF crop metadata and a valid PDF `rect` link. Rotate
 - Supports wikilinks and embeds with a positive `page` and exactly one valid `rect=x1,y1,x2,y2` parameter.
 - Rejects links containing `annotation`, because changing only their rectangle would leave the annotation inconsistent.
 - Edits existing regions; it does not create the initial region link.
-- Updates a particular selected link or image, rather than replacing every matching link in the vault.
+- A Markdown edit updates the selected note link and matching Canvas cards and Excalidraw PDF crops. Editing an Excalidraw source directly updates the selected image and its independent frame.
 - Saved coordinates are rounded to two decimal places. Existing color parameters are preserved verbatim.
-- Validation includes 18 unit tests and 28 checks driven through Obsidian CLI in the running application. See [Compatibility test record](docs/compatibility.md) for coverage and limits.
+- The 0.6.0 release passed 29 automated tests. Saving, undoing and redoing a region edit were also verified in desktop Obsidian with both open and closed drawings. See the [compatibility test record](docs/compatibility.md).
 
 ## Privacy and file access
 

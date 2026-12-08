@@ -24,9 +24,9 @@ function findLink(text, offset) {
 }
 function updateRect(raw, rect) {
   parseLink(raw);
-  const next=raw.replace(/([#&]rect=)[^&|\]\n]+/, (_, prefix) => prefix + rect.map(v => Number(v.toFixed(2))).join(','));
+  const next=raw.replace(/([#&]rect=)[^&|\\\]\n]+/, (_, prefix) => prefix + rect.map(v => Number(v.toFixed(2))).join(','));
   // Only the rect value may change. Keep explicit, encoded and absent colors verbatim.
-  const strip=s=>s.replace(/([#&]rect=)[^&|\]\n]+/,'$1');
+  const strip=s=>s.replace(/([#&]rect=)[^&|\\\]\n]+/,'$1');
   if(strip(next)!==strip(raw))throw Error('选区颜色或其它链接参数发生变化，已取消保存。');
   return next;
 }

@@ -1,9 +1,9 @@
 {
   "id": "pdf-rect-editor",
   "name": "PDF++ Region Editor",
-  "version": "0.4.3",
+  "version": "0.6.0",
   "minAppVersion": "1.15.0",
-  "description": "Resize and move PDF++ rectangular selections, updating Markdown links and Excalidraw crops.",
+  "description": "Resize and move PDF++ rectangular selections, updating Markdown links, matching Canvas cards and Excalidraw PDF crops together.",
   "author": "Tang-Jay",
   "authorUrl": "https://github.com/Tang-Jay",
   "isDesktopOnly": true

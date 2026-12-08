@@ -1,6 +1,14 @@
 # Compatibility test record
 
-Date: 2026-11-08. Plugin version: 0.4.3.
+## 0.6.0
+
+Tested on December 8, 2026, with macOS 15.7.9, Obsidian 1.15.1, PDF++ 0.40.31 and Excalidraw 2.29.3. All 29 automated tests passed.
+
+In the running desktop app, saving a Markdown-backed region in the PDF viewer or note dialog updated its note, matching Canvas cards and native PDF crops in open and closed Excalidraw drawings. Checks covered PDF-viewer undo, note undo and redo, the saved crop and jump link after an independent drawing save, the image position, and a different crop on the same page.
+
+## 0.4.3
+
+Tested November 8, 2026.
 
 ## Environment
 

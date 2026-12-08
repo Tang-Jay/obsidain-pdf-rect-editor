@@ -144,8 +144,10 @@ class NativeRectEditor {
         const rect=rectFromBox(viewport,state.box).map(v=>Number(v.toFixed(2)));
         this.last=await saveSelection(this.app,state.source.file.path,state.link,rect,state.pv.pdfPage);
       }else{
-        await this.write(this.file,before,after,d.state.link.start,d.state.link.end,next);
-        this.last={file:this.file,before,after,start:d.state.link.start,end:d.state.link.start+next.length,raw:d.state.link.raw};
+        const file=state.source.file, {raw,start,end}=state.link;
+        const sync=this.plugin.canvasSync;
+        const record=await sync.save(file,raw,next,()=>this.write(file,before,after,start,end,next),state.pv.pdfPage);
+        this.last={undo:()=>sync.undo(record,()=>this.write(file,after,before,start,start+next.length,raw))};
       }this.undoButton.disabled=false;
       this.snapshot=after;this.key='';this.status.setText('已自动保存到 '+this.file.basename);
     }catch(err){d.state.box=d.initial;this.paint(d.state);this.key='';new Notice('选区未保存：'+err.message);this.status.setText('保存失败，已恢复选框');}

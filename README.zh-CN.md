@@ -1,6 +1,6 @@
 # PDF++ Region Editor
 
-用鼠标移动、缩放已有的 PDF++ 矩形选区，同步更新 Markdown 链接和 Excalidraw 图片裁切。
+拖动 PDF++ 矩形选区，即可同步更新来源笔记、引用该选区的 Canvas 卡片和 Excalidraw 原生 PDF 裁切图。
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
@@ -35,7 +35,7 @@
 - 在 PDF 阅读器中右键选区直接编辑，松开鼠标后保存。
 - 更新选中的 Markdown 链接，保留颜色、别名、嵌入标记和其他参数。
 - 同步更新 Excalidraw PDF 图片的裁切、链接、显示尺寸和独立画框。
-- 取消调整，或撤销上一次受支持的编辑。
+- 从 Markdown 来源保存时，按 PDF 文件、页码和原坐标匹配 Canvas 卡片与 Excalidraw 裁切图。关闭的画布也会更新，笔记中的撤销和重做会同步到这些副本。
 - 如果来源笔记、图片或画框已经变化，拒绝保存过期的编辑结果。
 
 插件只修改链接和绘图数据，不修改 PDF 原文件。
@@ -44,17 +44,17 @@
 
 - 支持桌面版 Obsidian，暂未声明支持移动端。
 - PDF 阅读器右键编辑和 PDF++ 选区渲染需要启用 PDF++。
-- 画布集成需要启用 [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin)。
+- 同步 Excalidraw 裁切图需要启用 [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin)。
 - PDF 链接必须指向本库内的实际 PDF 文件。编辑对话框的文件加载器不支持远程 PDF 或 PDF++ 虚拟 PDF（dummy PDF）。
 - 当前插件界面使用中文。
 
-`0.4.3` 已在 macOS `15.7.9`、Obsidian `1.15.0`、PDF++ `0.40.31` 和 Excalidraw `2.29.1` 环境中测试。最低 Obsidian 版本保守设为实际验证过的 `1.15.0`。尚未测试 Windows、Linux、移动端或更早的 Obsidian 版本。Excalidraw 另有自己的 Obsidian 版本要求。
+`0.6.0` 已在 macOS `15.7.9`、Obsidian `1.15.1`、PDF++ `0.40.31` 和 Excalidraw `2.29.3` 环境中测试。插件声明的最低 Obsidian 版本为 `1.15.0`。尚未测试 Windows、Linux、移动端或更早的 Obsidian 版本。Excalidraw 另有自己的 Obsidian 版本要求。
 
 PDF 阅读器集成使用了 Obsidian 内部接口、PDF++ 设置和右键菜单钩子；画布集成使用了 Excalidraw 接口。这些应用更新后，可能需要相应更新本插件。
 
 ## 安装
 
-请先安装并启用 PDF++；如需画布功能，再启用 Excalidraw。
+请先安装并启用 PDF++。同步 Excalidraw 裁切图还需启用 Excalidraw 插件。
 
 ### 社区目录安装
 
@@ -62,7 +62,7 @@ PDF 阅读器集成使用了 Obsidian 内部接口、PDF++ 设置和右键菜单
 
 ### 手动安装
 
-1. 在 Obsidian 中安装并启用 PDF++；如需画布功能，再启用 Excalidraw。
+1. 在 Obsidian 中安装并启用 PDF++。如需同步 Excalidraw 裁切图，再启用 Excalidraw。
 2. 从 [GitHub Releases](https://github.com/Tang-Jay/obsidain-pdf-rect-editor/releases) 下载 `main.js`、`manifest.json` 和 `styles.css`。
 3. 创建 `<vault>/.obsidian/plugins/pdf-rect-editor/` 文件夹，将三个文件直接放入其中。
 4. 重启 Obsidian，在 **设置 → 第三方插件** 中启用 **PDF++ Region Editor**。
@@ -107,9 +107,9 @@ PDF 阅读器集成使用了 Obsidian 内部接口、PDF++ 设置和右键菜单
 - 支持包含正整数 `page` 参数、且仅含一个有效 `rect=x1,y1,x2,y2` 参数的双链和嵌入链接。
 - 拒绝编辑包含 `annotation` 参数的链接，避免只改变矩形坐标而导致标注不一致。
 - 只编辑已有选区，不负责创建初始选区链接。
-- 更新指定的链接或图片，不会批量替换整个库中的所有匹配链接。
+- 从 Markdown 来源编辑时，更新选中的笔记链接及匹配的 Canvas 卡片和 Excalidraw 裁切图。直接编辑 Excalidraw 来源时，更新选中的图片及其独立画框。
 - 保存的坐标四舍五入到小数点后两位；原有颜色参数保持不变。
-- 验证包括 18 项单元测试和 28 项通过 Obsidian CLI 驱动的应用内检查。测试范围和限制见[兼容性测试记录](docs/compatibility.md)。
+- 0.6.0 通过 29 项自动化测试，并在桌面 Obsidian 中验证了打开和关闭图纸时的保存、撤销及重做。详见[兼容性测试记录](docs/compatibility.md)。
 
 ## 隐私与文件访问
 
