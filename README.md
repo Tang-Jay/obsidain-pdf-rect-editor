@@ -1,123 +1,95 @@
 # PDF++ Region Editor
 
-Drag a PDF++ region to update its source note, matching Obsidian Canvas cards and native Excalidraw PDF crops.
+Already embedded a figure in a note and missed part of the caption? Drag the border in Obsidian’s PDF viewer. The existing link updates when you release the mouse, and the original PDF stays untouched.
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[Install the plugin](https://community.obsidian.md/plugins/pdf-rect-editor) · [Read in Simplified Chinese](README.zh-CN.md)
 
-An independent companion plugin for [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus), maintained by [Tang-Jay](https://github.com/Tang-Jay). This is not an official PDF++ release.
+This independent companion to [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus) edits existing rectangular selections. It requires **Obsidian desktop 1.15.0 or later**. The controls are in Chinese, so the instructions below identify them by icon or position.
 
-## Three steps to adjust an existing region
+## Adjust a region in the PDF viewer
 
-**Adjust the region you already added to your note. No need to draw a new selection and insert it again.** The original note reference is updated when you release the mouse.
+### 1. Choose the region
 
-### 1. Right-click to edit
+Right-click inside the region and choose the item with the **four-corner icon** highlighted below. If several notes or drawings reference this PDF, first choose the source from the document submenu, then right-click the region again.
 
-Right-click inside an existing region or near its border, then choose **编辑选区** (Edit region).
+![A right-click menu over a figure with the four-corner edit icon highlighted in purple.](docs/images/01-edit-region-menu.png)
 
-![Step 1: right-click the existing PDF region and choose 编辑选区](docs/images/01-edit-region-menu.png)
+### 2. Move or resize
 
-### 2. Drag to adjust the region
+Drag inside the box to move it. Drag any of the eight handles to resize it. In this example, the upper-left handle moves left to include more margin. Press **Esc** before releasing to cancel.
 
-Drag a corner or edge handle to resize the region. Drag inside the box to move it.
-
-![Step 2: drag the yellow selection handles to adjust the PDF region](docs/images/02-resize-region.png)
+![The yellow selection extends to the left of the original dotted border.](docs/images/02-resize-region.png)
 
 ### 3. Release to save
 
-Release the mouse to save the new region and return to viewing mode. The existing note reference is updated automatically, so you can keep reading without recreating the selection or adding it to your note again.
+Release the mouse to save and return to reading. To undo the last adjustment in this viewer session, right-click the region and choose the curved arrow.
 
-![Step 3: the adjusted PDF region after releasing the mouse to save](docs/images/03-region-saved.png)
+![The handles disappear and the saved border includes the wider left margin.](docs/images/03-region-saved.png)
 
-## Features
+## What changes when you save?
 
-- Move a region or resize it using eight handles.
-- Edit a region in a dialog with a rotatable PDF preview.
-- Right-click a region in the PDF viewer to edit it in place; releasing the mouse saves the change.
-- Update the selected Markdown link while preserving its color, alias, embed marker and other parameters.
-- Update an Excalidraw PDF image's crop, link, dimensions and independent frame together.
-- From a Markdown source, sync cards and crops that reference the same PDF, page and original region, including in closed canvases and drawings. Undo or redo the note edit to update those copies again.
-- Refuse stale saves when the source note, image or frame has changed.
+The **source** determines which copies change, even when you start in the PDF viewer.
 
-The plugin changes links and drawing data. It does not modify the original PDF file.
+| Source | What gets updated |
+| --- | --- |
+| Markdown note | The selected link, matching Canvas cards and matching native Excalidraw crops, including those in closed files. Other note links stay as they were. |
+| Excalidraw drawing | Only the selected image’s crop, PDF link and display size, plus its frame if it has one. |
 
-## Requirements and compatibility
+A match means the **same PDF file, page and original rectangle**. Another figure on the same page stays unchanged. Canvas cards keep their positions, sizes and connections. Note links keep their colors, aliases, embed markers and other parameters.
 
-- Desktop Obsidian. Mobile support is not declared.
-- Enable PDF++ for the PDF viewer context-menu workflow and PDF++ region rendering.
-- Enable [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin) to use drawing integration.
-- PDFs must resolve to actual PDF files inside the vault. Remote PDFs and PDF++ dummy PDFs are not supported by the dialog's binary-file loader.
-- The current interface is in Chinese.
+## Edit from a note or drawing
 
-Version `0.6.0` was tested on macOS `15.7.9` with Obsidian `1.15.1`, PDF++ `0.40.31` and Excalidraw `2.29.3`. The declared minimum Obsidian version is `1.15.0`. Windows, Linux, mobile and older Obsidian versions have not been tested. Excalidraw has its own Obsidian version requirements.
+Use the dialog to make several adjustments before saving. The four-corner icon on the left ribbon opens it in either view.
 
-The PDF viewer integration uses internal Obsidian interfaces, PDF++ settings and a context-menu hook. The drawing integration uses Excalidraw interfaces. Changes in these applications may require a plugin update.
+### From a note
 
-## Installation
-
-Install and enable PDF++ first. Enable Excalidraw if you need drawing support.
-
-### Community directory
-
-Open the [community listing](https://community.obsidian.md/plugins/pdf-rect-editor) and choose **Add to Obsidian**, or search for **PDF++ Region Editor** under **Settings → Community plugins → Browse**. If the entry is not yet available in your client, use manual installation below.
-
-### Manual installation
-
-1. Install and enable PDF++ in Obsidian. Enable Excalidraw if you need drawing support.
-2. Download `main.js`, `manifest.json` and `styles.css` from a published [GitHub release](https://github.com/Tang-Jay/obsidain-pdf-rect-editor/releases).
-3. Create `<vault>/.obsidian/plugins/pdf-rect-editor/` and place the three files directly inside it.
-4. Restart Obsidian, then enable **PDF++ Region Editor** under **Settings → Community plugins**.
-
-You can also build from source using the instructions below and copy the same three files.
-
-## Usage
-
-### Edit a Markdown region link
-
-1. In a Markdown note's source or live-preview editor, place the cursor inside an existing region link, for example:
+1. In Source mode or Live Preview, place the cursor inside an existing region link like this one.
 
    ```text
    ![[paper.pdf#page=1&rect=100,200,300,400&color=yellow|Figure 1]]
    ```
 
-2. Run **PDF++ Region Editor: 编辑光标所在的 PDF 选区**, click the ribbon's **调整 PDF 选区** icon, or use the editor context-menu action.
-3. Drag inside the region to move it, or drag a handle to resize it. **旋转 90°** rotates the preview.
-4. Select **保存选区** to update that link. Press **Esc** or **取消** to cancel. Use the note editor's normal undo action to undo a saved edit.
+2. Click the four-corner icon on the ribbon or in the editor’s context menu. You can also open the command palette and search for **PDF++ Region Editor**.
+3. Move or resize the box. The **90°** button rotates the preview. Click the highlighted save button at the top or bottom, or press **Esc** to cancel.
 
-### Edit inside the PDF viewer
+Undo and redo in the note editor also update the matching cards and crops.
 
-1. Open a PDF with existing `rect` links in a note or supported drawing.
-2. Right-click a linked region and select **编辑选区**.
-3. Drag the region or one of its handles. Releasing the mouse saves the change and exits editing. Press **Esc** during the drag to cancel.
-4. When several sources exist, select the intended note or drawing through **选区来源笔记** in the context menu.
-5. Use **撤销上次选区调整** to undo the controller's last saved edit. This undo is available only during the current viewer session and is rejected if the source has changed.
+### From an Excalidraw drawing
 
-In-place editing is enabled by default and can be disabled through **PDF 页面内直接编辑** in plugin settings.
+1. Select one native PDF crop or a frame containing only that image. If several images use the same region, select the intended image before opening the PDF viewer.
+2. Click the four-corner ribbon icon, adjust the crop and save.
+3. To undo the last dialog edit, open the command palette and run the plugin’s drawing undo command. Reloading the plugin clears this undo record.
 
-### Edit an Excalidraw PDF crop
+Direct editing requires an unrotated image with native crop data and a valid region link. If the image has a frame, the frame must also be unrotated and contain no other elements.
 
-1. Select one PDF crop image, or its frame containing only that image.
-2. Run **PDF++ Region Editor: 编辑选中的 Excalidraw PDF 选区**, or click the ribbon icon.
-3. Adjust the region and save. The image crop, PDF link, displayed size and frame size are updated together.
-4. To undo a dialog edit, run **PDF++ Region Editor: 撤销上次画布选区调整**. The undo record is kept in memory and is not retained across plugin reloads.
+## Installation
 
-The image must have native PDF crop metadata and a valid PDF `rect` link. Rotated drawing elements and frames shared with other elements are rejected. If multiple images use the same region, select the intended image in its source drawing before editing from the PDF viewer.
+Enable [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus) for region display and the viewer menu. Enable [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin) if you use drawing crops.
 
-## Supported links and limitations
+Open the [community listing](https://community.obsidian.md/plugins/pdf-rect-editor) and choose **Add to Obsidian**, or search for **PDF++ Region Editor** under **Settings → Community plugins → Browse**. Install and enable the plugin.
 
-- Supports wikilinks and embeds with a positive `page` and exactly one valid `rect=x1,y1,x2,y2` parameter.
-- Rejects links containing `annotation`, because changing only their rectangle would leave the annotation inconsistent.
-- Edits existing regions; it does not create the initial region link.
-- A Markdown edit updates the selected note link and matching Canvas cards and Excalidraw PDF crops. Editing an Excalidraw source directly updates the selected image and its independent frame.
-- Saved coordinates are rounded to two decimal places. Existing color parameters are preserved verbatim.
-- The 0.6.0 release passed 29 automated tests. Saving, undoing and redoing a region edit were also verified in desktop Obsidian with both open and closed drawings. See the [compatibility test record](docs/compatibility.md).
+### Manual installation
 
-## Privacy and file access
+1. Download `main.js`, `manifest.json` and `styles.css` from the same [release](https://github.com/Tang-Jay/obsidain-pdf-rect-editor/releases).
+2. Place all three files directly in `<vault>/.obsidian/plugins/pdf-rect-editor/`.
+3. Restart Obsidian and enable **PDF++ Region Editor** under **Settings → Community plugins**.
 
-This plugin's own code makes no network requests, collects no telemetry and accesses no files outside the vault. It reads vault PDFs and notes, updates selected note links or drawing data, and stores its in-place-editing preference in the plugin's `data.json`. PDF++, Excalidraw and Obsidian have their own behavior and settings.
+## Troubleshooting
 
-## Development
+- **No edit action?** Check that in-place editing is on in the plugin settings. It is enabled by default. Create the first region with PDF++ and save its link in a note.
+- **Link rejected?** Use a wikilink or embed with a positive integer `page` and exactly one valid `rect=x1,y1,x2,y2`. Links with `annotation` are excluded. Saved coordinates use up to two decimal places.
+- **Preview unavailable?** The dialog needs an actual PDF in the vault. Remote files and PDF++ dummy PDFs cannot load in the dialog.
+- **Save or undo refused?** Reopen the source and check for changes to the note, card, image or frame. The plugin checks for conflicting edits before overwriting data.
 
-Use a recent Node.js version with the built-in test runner, such as Node.js 22 or newer. No npm packages need to be installed for the current build or tests; `obsidian` is provided by the host application at runtime.
+## File access and compatibility
+
+To find references in closed files when saving a note edit, the plugin lists vault files and checks Canvas files and, when enabled, Excalidraw drawings. It reads local PDFs and source notes, writes the selected link and matching drawing or card data, and stores the in-place editing preference in `data.json`. It sends no network requests, collects no telemetry and accesses no files outside the vault.
+
+Version 0.6.0 passed 29 automated tests. Desktop checks covered saving, undoing and redoing edits with open and closed drawings on macOS 15.7.9, Obsidian 1.15.1, PDF++ 0.40.31 and Excalidraw 2.29.3. See the [compatibility record](docs/compatibility.md) for test limits. The viewer integration relies on internal Obsidian interfaces, so updates to Obsidian or the companion plugins can affect compatibility.
+
+## Build from source
+
+Use Node.js 22 or later. Run these commands at the repository root.
 
 ```sh
 npm ci --offline
@@ -126,18 +98,10 @@ npm run build
 node --check main.js
 ```
 
-Edit files in `src/`; `main.js` is generated by `build.cjs`. The release assets are `main.js`, `manifest.json` and `styles.css`.
+Edit `src/`. The [build command](package.json) generates `main.js` without third-party packages. For a release, use the same version in `manifest.json`, `package.json` and the release tag, without a `v` prefix. Update `versions.json` if the minimum Obsidian version changes. Attach the three installation files separately.
 
-For a release, keep `manifest.json` and `package.json` versions aligned, update `versions.json` when the minimum Obsidian version changes, and use a GitHub release tag exactly matching the manifest version (for example `0.4.3`, without a `v` prefix). Attach the three release assets individually.
+## License and credits
 
-## License
+[MIT License](LICENSE) · Maintained by [Tang-Jay](https://github.com/Tang-Jay).
 
-MIT. Copyright (c) 2026 Tang-Jay. See [LICENSE](LICENSE).
-
-PDF++ and Excalidraw are separate installed plugins; their source and binaries are not included in this repository. Their respective licenses continue to apply to those projects.
-
-## Credits
-
-- [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus) by Ryota Ushio provides the region-link workflow this companion extends.
-- [Excalidraw for Obsidian](https://github.com/zsviczian/obsidian-excalidraw-plugin) provides drawing and PDF-crop integration.
-- [Obsidian](https://obsidian.md) provides the plugin host and PDF viewer.
+[Obsidian](https://obsidian.md) provides the viewer. [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus) by Ryota Ushio provides region links, and [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin) provides drawing support. Both plugins are installed separately and retain their own licenses.
