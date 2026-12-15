@@ -4,27 +4,23 @@ Already embedded a figure in a note and missed part of the caption? Drag the bor
 
 [Install the plugin](https://community.obsidian.md/plugins/pdf-rect-editor) · [Read in Simplified Chinese](README.zh-CN.md)
 
+![Right-click the selected figure, drag the bottom handle down to include its caption, then release to update the note.](docs/images/pdf-region-editor.png)
+
 This independent companion to [PDF++](https://github.com/RyotaUshio/obsidian-pdf-plus) edits existing rectangular selections. It requires **Obsidian desktop 1.15.0 or later**. The controls are in Chinese, so the instructions below identify them by icon or position.
 
 ## Adjust a region in the PDF viewer
 
 ### 1. Choose the region
 
-Right-click inside the region and choose the item with the **four-corner icon** highlighted below. If several notes or drawings reference this PDF, first choose the source from the document submenu, then right-click the region again.
-
-![A right-click menu over a figure with the four-corner edit icon highlighted in purple.](docs/images/01-edit-region-menu.png)
+Right-click inside the region and choose the **four-corner icon** shown in the first panel above. If several notes or drawings reference this PDF, first choose the source from the document submenu, then right-click the region again.
 
 ### 2. Move or resize
 
-Drag inside the box to move it. Drag any of the eight handles to resize it. In this example, the upper-left handle moves left to include more margin. Press **Esc** before releasing to cancel.
-
-![The yellow selection extends to the left of the original dotted border.](docs/images/02-resize-region.png)
+Drag inside the box to move it. Drag any of the eight handles to resize it. To include the caption, drag the bottom-center handle down until the box surrounds both the figure and its caption. Press **Esc** before releasing to cancel.
 
 ### 3. Release to save
 
 Release the mouse to save and return to reading. To undo the last adjustment in this viewer session, right-click the region and choose the curved arrow.
-
-![The handles disappear and the saved border includes the wider left margin.](docs/images/03-region-saved.png)
 
 ## What changes when you save?
 
